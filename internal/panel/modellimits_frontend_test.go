@@ -83,7 +83,7 @@ func TestModelLimitsAppWiring(t *testing.T) {
 	for _, want := range []string{
 		"modellimits: '模型限流映射'",
 		"if (v === 'modellimits') loadModelLimits();",
-		"else if (view === 'modellimits') loadModelLimits(true);",
+		"else if (view === 'modellimits') { loadOverview(true); loadModelLimits(true); }",
 		"function limitRowHtml(",
 		"function limitDetailHtml(",
 		"function chainHtml(",
@@ -158,6 +158,8 @@ const end = src.indexOf('// <<< modellimits-pure');
 if (start < 0 || end < start) throw new Error('modellimits pure region not found');
 const ctx = {
   esc: s => String(s == null ? '' : s),
+  remarkName: (uid, html) => html,
+  remarkNameWithUID: (uid, html) => html,
   formatTokenCount: n => (n == null ? '—' : String(n)),
 };
 vm.createContext(ctx);
@@ -200,12 +202,12 @@ process.stdout.write(JSON.stringify({
     freePill: freeRow.includes('免费'),
     warnBar: html.includes('ml-bar warn'),
     badBar: freeRow.includes('ml-bar bad'),
-    partialTag: html.includes('部分吃紧'),
+    partialTag: html.includes('部分号满'),
     degradingTag: html.includes('降级中'),
     arrow: html.includes('→'),
     freeStep: html.includes('st free'),
-    chainSource: html.includes('自动零倍率'),
-    noChain: noChain.includes('不降级'),
+    chainSource: html.includes('免费优先'),
+    noChain: noChain.includes('直接返回 429'),
     editBtn: html.includes('data-act="edit"'),
     rowKey: html.includes('data-key="cn|deepseek-v4.1-flash"'),
     detailTable: detail.includes('ml-acct'),
@@ -394,6 +396,8 @@ const end = src.indexOf('// <<< modellimits-pure');
 if (start < 0 || end < start) throw new Error('modellimits pure region not found');
 const ctx = {
   esc: s => String(s == null ? '' : s),
+  remarkName: (uid, html) => html,
+  remarkNameWithUID: (uid, html) => html,
   formatTokenCount: n => (n == null ? '—' : String(n)),
 };
 vm.createContext(ctx);
