@@ -5,6 +5,8 @@ name: 同步上游
 # 因此不会撞上「GitHub App 缺少 workflows 权限」的写入保护
 # （2026-11-18 起旧版 force push 一直失败，报 refusing to allow ... binaries.yml）。
 # 本 fork 的本地提交只有本 workflow 文件；与上游冲突时先手工解决再重跑。
+# 注：GITHUB_TOKEN 是 GitHub App token，没有 `workflows` 权限，写上游的
+# .github/workflows/*.yml 会被 422 拒绝；必须用带 workflow scope 的 PAT（secret SYNC_PAT）。
 
 on:
   schedule:
@@ -25,7 +27,7 @@ jobs:
     steps:
       - name: 同步上游 main（官方 merge-upstream）
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SYNC_PAT }}
         run: |
           set -euo pipefail
           resp=$(mktemp)
